@@ -1,0 +1,141 @@
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        char[][] board = new char[3][3];
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[row].length; col++) {
+                board[row][col] = ' ';
+            }
+        }
+
+        Scanner sc = new Scanner(System.in);
+        boolean gameOver = false;
+        char player = 'X'; // Human
+        char computer = 'O'; // Computer
+
+        while (!gameOver) {
+            printBoard(board);
+
+            if (player == 'X') {
+                System.out.println("Your turn! Enter row and column (0, 1, or 2): ");
+                int row = sc.nextInt();
+                int col = sc.nextInt();
+
+                if (row < 0 || row > 2 || col < 0 || col > 2) {
+                    System.out.println("Invalid position. Try again.");
+                    continue;
+                }
+
+                if (board[row][col] == ' ') {
+                    board[row][col] = player;
+                    if (haveWon(board, player)) {
+                        printBoard(board);
+                        System.out.println("🎉 You (Player X) win!");
+                        break;
+                    }
+                    player = computer;
+                } else {
+                    System.out.println("Cell already occupied. Try again.");
+                }
+            } else {
+                System.out.println("Computer's turn...");
+                int[] move = bestMove(board, computer, 'X');
+                board[move[0]][move[1]] = computer;
+
+                if (haveWon(board, computer)) {
+                    printBoard(board);
+                    System.out.println("💻 Computer (O) wins!");
+                    break;
+                }
+                player = 'X';
+            }
+
+            if (isDraw(board)) {
+                printBoard(board);
+                System.out.println("🤝 It's a draw!");
+                break;
+            }
+        }
+
+        sc.close();
+    }
+
+    // Simple AI logic: try to win, then block, else random move
+    public static int[] bestMove(char[][] board, char ai, char human) {
+        // Try to win
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                if (board[row][col] == ' ') {
+                    board[row][col] = ai;
+                    if (haveWon(board, ai)) {
+                        board[row][col] = ' ';
+                        return new int[]{row, col};
+                    }
+                    board[row][col] = ' ';
+                }
+            }
+        }
+
+        // Try to block human
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                if (board[row][col] == ' ') {
+                    board[row][col] = human;
+                    if (haveWon(board, human)) {
+                        board[row][col] = ' ';
+                        return new int[]{row, col};
+                    }
+                    board[row][col] = ' ';
+                }
+            }
+        }
+
+        // Pick random empty cell
+        Random rand = new Random();
+        int row, col;
+        do {
+            row = rand.nextInt(3);
+            col = rand.nextInt(3);
+        } while (board[row][col] != ' ');
+
+        return new int[]{row, col};
+    }
+
+    public static boolean haveWon(char[][] board, char player) {
+        for (int row = 0; row < 3; row++) {
+            if (board[row][0] == player && board[row][1] == player && board[row][2] == player)
+                return true;
+        }
+        for (int col = 0; col < 3; col++) {
+            if (board[0][col] == player && board[1][col] == player && board[2][col] == player)
+                return true;
+        }
+        if (board[0][0] == player && board[1][1] == player && board[2][2] == player)
+            return true;
+        if (board[0][2] == player && board[1][1] == player && board[2][0] == player)
+            return true;
+        return false;
+    }
+
+    public static boolean isDraw(char[][] board) {
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                if (board[row][col] == ' ')
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    public static void printBoard(char[][] board) {
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                System.out.print(board[row][col]);
+                if (col < 2) System.out.print(" | ");
+            }
+            System.out.println();
+            if (row < 2) System.out.println("---------");
+        }
+    }
+}
